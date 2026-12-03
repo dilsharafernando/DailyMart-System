@@ -25,7 +25,7 @@ const CATEGORY_ICONS = {
   Household: "bi-house-heart"
 };
 
-// Runtime billing & UI state for the POS session
+// Runtime billing & UI state
 const state = {
   cart: [],
   selectedCategory: "All",
@@ -109,7 +109,7 @@ const dom = {
 };
 
 // ==================== HELPERS ====================
-// LOGIC: Escape HTML characters before inserting user values into innerHTML
+// Escape HTML characters before inserting user values into innerHTML
 const escapeHtml = (value) =>
   String(value)
     .replace(/&/g, "&amp;")
@@ -120,7 +120,7 @@ const escapeHtml = (value) =>
 
 const getCategoryIcon = (category) => CATEGORY_ICONS[category] || "bi-box-seam";
 
-// LOGIC: Toggle Product/Customer form headings and buttons between Add and Edit modes
+// Toggle Product/Customer form headings and buttons between Add and Edit modes
 const setFormMode = (titleEl, btnEl, cancelBtn, isEdit, label, createIcon) => {
   const icon = isEdit ? "bi-pencil-square" : createIcon;
   const prefix = isEdit ? "Update" : "Add New";
@@ -131,7 +131,7 @@ const setFormMode = (titleEl, btnEl, cancelBtn, isEdit, label, createIcon) => {
 };
 
 // ==================== POS BILLING & CART ====================
-// LOGIC: Compute change/balance from cash received and highlight negative vs positive balance
+// Compute change/balance from cash received and highlight negative vs positive balance
 const calculateBalance = () => {
   const cash = parseFloat(dom.cashReceived.value) || 0;
   const balance = cash - state.grandTotal;
@@ -139,7 +139,7 @@ const calculateBalance = () => {
   dom.balanceAmount.style.color = balance < 0 ? "#fb7185" : "#34d399";
 };
 
-// LOGIC: Calculate subtotal, tax amount, capped discount, final bill (LKR & USD), and cash balance
+// Calculate subtotal, tax amount, capped discount, final bill (LKR & USD), and cash balance
 const updateTotals = () => {
   state.subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
 
@@ -159,7 +159,7 @@ const updateTotals = () => {
   calculateBalance();
 };
 
-// LOGIC: Filter products by category & search (name or ID), subtract cart qty, and render cards
+// Filter products by category & search (name or ID), subtract cart qty, and render cards
 const renderProducts = () => {
   const query = state.searchQuery.toLowerCase();
   const filtered = products.filter((p) => {
@@ -213,7 +213,7 @@ const renderProducts = () => {
   dom.productGrid.replaceChildren(fragment);
 };
 
-// LOGIC: Render current bill cart rows using DocumentFragment
+// Render current bill cart rows using DocumentFragment
 const renderCart = () => {
   if (state.cart.length === 0) {
     dom.cartItems.innerHTML = `<p class="empty-msg">No items in cart</p>`;
@@ -246,7 +246,7 @@ const renderCart = () => {
   updateTotals();
 };
 
-// LOGIC: Remove item from cart and refresh cart + product stock display
+// Remove item from cart and refresh cart + product stock display
 const removeFromCart = (productId) => {
   state.cart = state.cart.filter((i) => String(i.id) !== String(productId));
   renderCart();
@@ -273,7 +273,7 @@ const addToCart = (productId) => {
   renderProducts();
 };
 
-// LOGIC: Increment/decrement cart item quantity (+1 / -1) or remove if quantity reaches 0
+// Increment/decrement cart item quantity (+1 / -1) or remove if quantity reaches 0
 const updateQty = (productId, delta) => {
   const item = state.cart.find((i) => String(i.id) === String(productId));
   const product = products.find((p) => String(p.id) === String(productId));
@@ -300,7 +300,7 @@ const clearCartState = () => {
 };
 
 // ==================== PRODUCTS CRUD + AUTO ID ====================
-// LOGIC: Auto-generate next sequential Product ID (PRD-001, PRD-002...)
+// Auto-generate next sequential Product ID (PRD-001, PRD-002...)
 const fillNextProductId = () => {
   const nextId = generateNextId(products, "PRD", "code");
   dom.prodCode.value = nextId;
@@ -308,7 +308,7 @@ const fillNextProductId = () => {
   dom.prodIdHint.style.color = "#5eead4";
 };
 
-// LOGIC: Render Products CRUD table rows
+// Render Products CRUD table rows
 const renderProductsTable = () => {
   const fragment = document.createDocumentFragment();
   for (const p of products) {
@@ -336,7 +336,7 @@ const resetProductForm = () => {
   fillNextProductId();
 };
 
-// LOGIC: Populate Product form for editing an existing product
+// Populate Product form for editing an existing product
 const editProduct = (id) => {
   const p = products.find((item) => String(item.id) === String(id));
   if (!p) return;
@@ -353,7 +353,7 @@ const editProduct = (id) => {
   setFormMode(dom.productFormTitle, dom.saveProductBtn, dom.cancelProdEditBtn, true, "Product", "bi-plus-circle");
 };
 
-// LOGIC: Delete product and remove it from active cart if present
+// Delete product and remove it from active cart if present
 const deleteProduct = (id) => {
   if (!confirm("Delete this product?")) return;
   setProducts(products.filter((p) => String(p.id) !== String(id)));
@@ -365,7 +365,7 @@ const deleteProduct = (id) => {
 };
 
 // ==================== CUSTOMERS CRUD + AUTO ID ====================
-// LOGIC: Auto-generate next sequential Customer ID (CUS-001, CUS-002...)
+// Auto-generate next sequential Customer ID (CUS-001, CUS-002...)
 const fillNextCustomerId = () => {
   const nextId = generateNextId(customers, "CUS", "id");
   dom.custId.value = nextId;
@@ -373,7 +373,7 @@ const fillNextCustomerId = () => {
   dom.custIdHint.style.color = "#5eead4";
 };
 
-// LOGIC: Populate POS billing customer selector while preserving current selection if still valid
+// Populate POS billing customer selector while preserving current selection if still valid
 const populateCustomerDropdown = () => {
   const currentVal = dom.billingCustomer.value;
   const fragment = document.createDocumentFragment();
@@ -395,7 +395,7 @@ const populateCustomerDropdown = () => {
   dom.billingCustomer.value = stillExists ? currentVal : "Walk-in Customer";
 };
 
-// LOGIC: Render Customers CRUD table rows
+// Render Customers CRUD table rows
 const renderCustomersTable = () => {
   const fragment = document.createDocumentFragment();
   for (const c of customers) {
@@ -423,7 +423,7 @@ const resetCustomerForm = () => {
   fillNextCustomerId();
 };
 
-// LOGIC: Populate Customer form for editing an existing customer
+// Populate Customer form for editing an existing customer
 const editCustomer = (id) => {
   const c = customers.find((item) => String(item.id) === String(id));
   if (!c) return;
@@ -439,7 +439,7 @@ const editCustomer = (id) => {
   setFormMode(dom.customerFormTitle, dom.saveCustomerBtn, dom.cancelCustEditBtn, true, "Customer", "bi-person-plus");
 };
 
-// LOGIC: Delete customer and refresh table + POS customer dropdown
+// Delete customer and refresh table + POS customer dropdown
 const deleteCustomer = (id) => {
   if (!confirm("Delete this customer?")) return;
   setCustomers(customers.filter((c) => String(c.id) !== String(id)));
@@ -449,7 +449,7 @@ const deleteCustomer = (id) => {
 };
 
 // ==================== ORDERS CRUD & RECEIPT QR MODAL ====================
-// LOGIC: Populate printable receipt modal with order items, totals, and QR verification image
+// Populate printable receipt modal with order items, totals, and QR verification image
 const showReceipt = (order) => {
   dom.recOrderId.textContent = `Order ID: ${order.orderId}`;
   dom.recDate.textContent = `Date: ${order.date}`;
@@ -480,7 +480,7 @@ const showReceipt = (order) => {
   dom.receiptModal.classList.remove("hidden");
 };
 
-// LOGIC: Render Order History table rows
+// Render Order History table rows
 const renderOrdersTable = () => {
   if (orders.length === 0) {
     dom.ordersTableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#94a3b8;">No orders recorded yet.</td></tr>`;
@@ -515,7 +515,7 @@ const viewOrderReceipt = (orderId) => {
   if (order) showReceipt(order);
 };
 
-// LOGIC: Open Order Edit card with selected order's details
+// Open Order Edit card with selected order's details
 const editOrder = (orderId) => {
   const order = orders.find((o) => o.orderId === orderId);
   if (!order) return;
@@ -537,7 +537,7 @@ const deleteOrder = (orderId) => {
 };
 
 // ==================== NAVIGATION & EVENT LISTENERS ====================
-// LOGIC: Map each tab view ID to the render/init function needed when opened
+// Map each tab view ID to the render/init function needed when opened
 const VIEW_RENDERERS = {
   "pos-view": () => {
     populateCustomerDropdown();
@@ -554,7 +554,7 @@ const VIEW_RENDERERS = {
   "orders-view": renderOrdersTable
 };
 
-// LOGIC: Switch active view tab and render only the selected view
+// Switch active view tab and render only the selected view
 dom.navBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     const viewId = btn.dataset.view;
@@ -564,13 +564,13 @@ dom.navBtns.forEach((btn) => {
   });
 });
 
-// LOGIC: Event delegation for clicking product cards to add items to cart
+// Event delegation for clicking product cards to add items to cart
 dom.productGrid.addEventListener("click", (e) => {
   const card = e.target.closest(".product-card[data-product-id]");
   if (card) addToCart(card.dataset.productId);
 });
 
-// LOGIC: Event delegation for cart +, -, and remove buttons
+// Event delegation for cart +, -, and remove buttons
 dom.cartItems.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-action]");
   if (!btn) return;
@@ -581,7 +581,7 @@ dom.cartItems.addEventListener("click", (e) => {
   else if (action === "remove") removeFromCart(id);
 });
 
-// LOGIC: Live search & category filter listeners
+// Live search & category filter listeners
 dom.searchInput.addEventListener("input", (e) => {
   state.searchQuery = e.target.value.trim();
   renderProducts();
@@ -600,7 +600,7 @@ dom.discountInput.addEventListener("input", updateTotals);
 dom.cashReceived.addEventListener("input", calculateBalance);
 dom.clearCartBtn.addEventListener("click", clearCartState);
 
-// LOGIC: Complete Sale -> validate cash, create Order, deduct product stock, save to localStorage, show receipt
+// Complete Sale -> validate cash, create Order, deduct product stock, save to localStorage, show receipt
 dom.completeSaleBtn.addEventListener("click", () => {
   if (state.cart.length === 0) {
     alert("Cart is empty!");
@@ -647,7 +647,7 @@ dom.completeSaleBtn.addEventListener("click", () => {
 dom.generateProductIdBtn.addEventListener("click", fillNextProductId);
 dom.cancelProdEditBtn.addEventListener("click", resetProductForm);
 
-// LOGIC: Event delegation for Product table Edit & Delete buttons
+// Event delegation for Product table Edit & Delete buttons
 dom.productsTableBody.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-action]");
   if (!btn) return;
@@ -655,7 +655,7 @@ dom.productsTableBody.addEventListener("click", (e) => {
   else if (btn.dataset.action === "delete") deleteProduct(btn.dataset.id);
 });
 
-// LOGIC: Create or update product on form submit (with duplicate Product ID check)
+// Create or update product on form submit (with duplicate Product ID check)
 dom.productForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
@@ -696,7 +696,7 @@ dom.productForm.addEventListener("submit", (e) => {
 dom.generateCustomerIdBtn.addEventListener("click", fillNextCustomerId);
 dom.cancelCustEditBtn.addEventListener("click", resetCustomerForm);
 
-// LOGIC: Event delegation for Customer table Edit & Delete buttons
+// Event delegation for Customer table Edit & Delete buttons
 dom.customersTableBody.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-action]");
   if (!btn) return;
@@ -704,7 +704,7 @@ dom.customersTableBody.addEventListener("click", (e) => {
   else if (btn.dataset.action === "delete") deleteCustomer(btn.dataset.id);
 });
 
-// LOGIC: Create or update customer on form submit (with duplicate Customer ID check)
+// Create or update customer on form submit (with duplicate Customer ID check)
 dom.customerForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
@@ -744,7 +744,7 @@ dom.closeReceiptBtn.addEventListener("click", () => {
   dom.receiptModal.classList.add("hidden");
 });
 
-// LOGIC: Event delegation for Order table Receipt, Edit, and Delete buttons
+// Event delegation for Order table Receipt, Edit, and Delete buttons
 dom.ordersTableBody.addEventListener("click", (e) => {
   const btn = e.target.closest("button[data-action]");
   if (!btn) return;
@@ -755,7 +755,7 @@ dom.ordersTableBody.addEventListener("click", (e) => {
   else if (action === "delete") deleteOrder(id);
 });
 
-// LOGIC: Update order customer/status/discount and recalculate total & balance
+// Update order customer/status/discount and recalculate total & balance
 dom.orderForm.addEventListener("submit", (e) => {
   e.preventDefault();
 
@@ -780,7 +780,7 @@ dom.cancelOrderEditBtn.addEventListener("click", () => {
 });
 
 // ==================== KEYBOARD SHORTCUTS & STARTUP ====================
-// LOGIC: Global POS shortcuts (F2 = focus search, F9 = complete sale)
+// Global POS shortcuts (F2 = focus search, F9 = complete sale)
 document.addEventListener("keydown", (e) => {
   if (e.key === "F2") {
     e.preventDefault();
@@ -791,14 +791,14 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// LOGIC: Fetch live LKR -> USD rate on startup and update POS totals
+// Fetch live LKR -> USD rate on startup and update POS totals
 fetchUsdExchangeRate((rate) => {
   state.usdRate = rate;
   dom.exchangeRateBadge.textContent = `(1 LKR = $${rate.toFixed(5)})`;
   updateTotals();
 });
 
-// LOGIC: Initial startup population for IDs, dropdowns, product grid, and CRUD tables
+// Initial startup population for IDs, dropdowns, product grid, and CRUD tables
 fillNextProductId();
 fillNextCustomerId();
 populateCustomerDropdown();

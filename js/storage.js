@@ -39,7 +39,7 @@ const loadJson = (key) => {
   }
 };
 
-// LOGIC: Sequential ID generator (e.g. PRD-001, CUS-001) - finds highest existing number and increments without duplicates
+// Sequential ID generator (e.g. PRD-001, CUS-001) - finds highest existing number and increments without duplicates
 export const generateNextId = (items, prefix, field = "id") => {
   const pattern = new RegExp(`^${prefix}-(\\d+)$`, "i");
   const used = new Set();
@@ -63,7 +63,7 @@ export const generateNextId = (items, prefix, field = "id") => {
   return `${prefix}-${String(next).padStart(3, "0")}`;
 };
 
-// LOGIC: Shared normalizer that validates PREFIX-XXX IDs and upgrades missing/legacy IDs on startup
+// Shared normalizer that validates PREFIX-XXX IDs and upgrades missing/legacy IDs on startup
 const normalizeWithIds = (rawList, prefix, field, createModel) => {
   let changed = false;
   const validPattern = new RegExp(`^${prefix}-\\d+$`, "i");
@@ -86,7 +86,7 @@ const normalizeWithIds = (rawList, prefix, field, createModel) => {
   return { list, changed };
 };
 
-// LOGIC: Hydrate application state from localStorage (or seed defaults on first run)
+// Hydrate application state from localStorage (or seed defaults on first run)
 const savedProducts = loadJson(KEYS.products);
 const savedCustomers = loadJson(KEYS.customers);
 const savedOrders = loadJson(KEYS.orders);
@@ -125,7 +125,7 @@ export let orders = (savedOrders || []).map(
     )
 );
 
-// LOGIC: Save individual datasets to localStorage when modified
+// Save individual datasets to localStorage when modified
 export const saveProducts = () => localStorage.setItem(KEYS.products, JSON.stringify(products));
 export const saveCustomers = () => localStorage.setItem(KEYS.customers, JSON.stringify(customers));
 export const saveOrders = () => localStorage.setItem(KEYS.orders, JSON.stringify(orders));
@@ -136,7 +136,7 @@ export const saveAllData = () => {
   saveOrders();
 };
 
-// LOGIC: Replace products/customers/orders arrays (used on delete operations) and persist changes
+// Replace products/customers/orders arrays (used on delete operations) and persist changes
 export const setProducts = (updatedList) => {
   products = updatedList;
   saveProducts();
@@ -152,10 +152,10 @@ export const setOrders = (updatedList) => {
   saveOrders();
 };
 
-// LOGIC: Format numeric price/totals as Sri Lankan Rupees
+// Format numeric price/totals as Sri Lankan Rupees
 export const formatCurrency = (amount) => `Rs. ${Number(amount).toFixed(2)}`;
 
-// LOGIC: Persist initial defaults or migrated IDs on startup
+// Persist initial defaults or migrated IDs on startup
 if (!savedProducts || productInit.changed) saveProducts();
 if (!savedCustomers || customerInit.changed) saveCustomers();
 if (!savedOrders) saveOrders();
