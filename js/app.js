@@ -253,7 +253,7 @@ const removeFromCart = (productId) => {
   renderProducts();
 };
 
-// LOGIC: Add product to cart (or increment quantity) while enforcing available stock limits
+// Add product to cart (or increment quantity) while enforcing available stock limits
 const addToCart = (productId) => {
   const product = products.find((p) => String(p.id) === String(productId));
   if (!product || product.stock <= 0) return;

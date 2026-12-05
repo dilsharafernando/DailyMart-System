@@ -9,7 +9,6 @@ const KEYS = {
   orders: "dm_orders"
 };
 
-// Default seed products loaded when localStorage has no saved products
 const DEFAULT_RAW_PRODUCTS = [
   { id: 1, code: "PRD-001", name: "Samba Rice 1kg", category: "Groceries", price: 240.00, stock: 25 },
   { id: 2, code: "PRD-002", name: "Red Dhal 500g", category: "Groceries", price: 190.00, stock: 18 },
@@ -23,13 +22,12 @@ const DEFAULT_RAW_PRODUCTS = [
   { id: 10, code: "PRD-010", name: "Sunlight Soap 120g", category: "Household", price: 145.00, stock: 22 }
 ];
 
-// Default seed customers loaded when localStorage has no saved customers
 const DEFAULT_RAW_CUSTOMERS = [
   { id: "CUS-001", name: "Nimal Silva", phone: "0771122334", city: "Colombo" },
   { id: "CUS-002", name: "Saduni Perera", phone: "0719988776", city: "Kandy" }
 ];
 
-// LOGIC: Safely read and parse JSON from localStorage (returns null on error or missing key)
+// Safely read and parse JSON from localStorage (returns null on error or missing key)
 const loadJson = (key) => {
   try {
     const raw = localStorage.getItem(key);
@@ -86,7 +84,7 @@ const normalizeWithIds = (rawList, prefix, field, createModel) => {
   return { list, changed };
 };
 
-// Hydrate application state from localStorage (or seed defaults on first run)
+// Hydrate application state from localStorage
 const savedProducts = loadJson(KEYS.products);
 const savedCustomers = loadJson(KEYS.customers);
 const savedOrders = loadJson(KEYS.orders);
